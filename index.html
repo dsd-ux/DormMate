@@ -317,12 +317,20 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-sm font-semibold mb-1">รูปแบบห้องพัก (เลือกได้หลายข้อ)</label>
-          <div class="flex flex-wrap gap-4 text-sm">
-            <label class="flex items-center gap-1.5"><input type="checkbox" name="room_styles" value="ห้องเดี่ยว/สตูดิโอ"> ห้องเดี่ยว/สตูดิโอ</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" name="room_styles" value="1 ห้องนอน"> 1 ห้องนอน</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" name="room_styles" value="ห้องเตียงคู่"> ห้องเตียงคู่ (แชร์รูมเมท)</label>
+        <!-- รูปแบบการเข้าพัก (พักเดี่ยว / พักได้ไม่เกิน ... คน/ห้อง) -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <label class="block text-sm font-bold text-slate-800">👥 รูปแบบการเข้าพัก</label>
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 cursor-pointer">
+              <input type="radio" name="occupancy_type" value="single" onchange="toggleOccupancyInput()" checked class="w-4 h-4">
+              <span class="font-semibold">พักเดี่ยว</span>
+            </label>
+            <label class="flex flex-wrap items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 cursor-pointer">
+              <input type="radio" name="occupancy_type" value="max_people" onchange="toggleOccupancyInput()" class="w-4 h-4">
+              <span class="font-semibold">พักได้ไม่เกิน</span>
+              <input type="number" min="1" id="max_people_count" placeholder="ระบุจำนวน" disabled class="w-24 border rounded-lg px-2.5 py-1 text-sm bg-slate-100">
+              <span>คน/ห้อง</span>
+            </label>
           </div>
         </div>
       </div>
@@ -331,21 +339,35 @@
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <h2 class="text-lg font-bold text-[#1B365D] border-b pb-2">6. สิ่งอำนวยความสะดวกและกฎระเบียบหอพัก</h2>
         
-        <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200">
-          <label class="block text-sm font-bold text-[#1B365D] mb-2">📋 กฎระเบียบสำคัญ (ติ๊กเลือกสิ่งที่หอพักอนุญาต)</label>
+        <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 space-y-2.5">
+          <label class="block text-sm font-bold text-[#1B365D]">📋 กฎระเบียบสำคัญ (ติ๊กเลือกสิ่งที่หอพักอนุญาต / กำหนด)</label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
-            <label class="flex items-center gap-2 bg-white p-2 rounded-lg border border-blue-100 cursor-pointer">
+            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-blue-100 cursor-pointer">
               <input type="checkbox" name="dorm_rules" value="เลี้ยงสัตว์ได้" class="w-4 h-4">
               <span>🐾 เลี้ยงสัตว์ได้</span>
             </label>
-            <label class="flex items-center gap-2 bg-white p-2 rounded-lg border border-blue-100 cursor-pointer">
+            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-blue-100 cursor-pointer">
               <input type="checkbox" name="dorm_rules" value="ทำอาหารได้ (ระเบียง/เตาไฟฟ้า)" class="w-4 h-4">
               <span>🍳 ทำอาหารได้ (ระเบียง/เตาไฟฟ้า)</span>
             </label>
-            <label class="flex items-center gap-2 bg-white p-2 rounded-lg border border-blue-100 cursor-pointer">
+            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-blue-100 cursor-pointer">
               <input type="checkbox" name="dorm_rules" value="พาเพื่อน/ผู้ปกครองพักค้างคืนได้" class="w-4 h-4">
               <span>🛌 พาเพื่อน/ผู้ปกครองค้างคืนได้</span>
             </label>
+          </div>
+
+          <!-- การเปิด/ปิดเป็นเวลา -->
+          <div class="bg-white p-2.5 rounded-lg border border-blue-100 flex flex-wrap items-center gap-2.5 text-sm">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="has_curfew" onchange="toggleCurfewInputs()" class="w-4 h-4">
+              <span class="font-semibold">⏰ การเปิด/ปิดเป็นเวลา</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <span>เปิดเวลา</span>
+              <input type="time" id="open_time" disabled class="border rounded-lg px-2.5 py-1 text-sm bg-slate-100">
+              <span>ปิดเวลา</span>
+              <input type="time" id="close_time" disabled class="border rounded-lg px-2.5 py-1 text-sm bg-slate-100">
+            </div>
           </div>
         </div>
 
@@ -564,6 +586,78 @@
 
     document.getElementById('survey_date').valueAsDate = new Date();
 
+    // จัดการช่องกรอกรูปแบบการเข้าพัก
+    function toggleOccupancyInput() {
+      const selected = document.querySelector('input[name="occupancy_type"]:checked')?.value || 'single';
+      const maxInput = document.getElementById('max_people_count');
+      maxInput.disabled = selected !== 'max_people';
+      maxInput.classList.toggle('bg-slate-100', selected !== 'max_people');
+    }
+
+    function buildOccupancyArray() {
+      const selected = document.querySelector('input[name="occupancy_type"]:checked')?.value || 'single';
+      if (selected === 'max_people') {
+        const count = document.getElementById('max_people_count').value;
+        return count ? [`พักได้ไม่เกิน ${count} คน/ห้อง`] : ['พักได้หลายคน/ห้อง'];
+      }
+      return ['พักเดี่ยว'];
+    }
+
+    function parseOccupancyToForm(roomStylesArr) {
+      const first = (roomStylesArr && roomStylesArr[0]) || 'พักเดี่ยว';
+      document.getElementById('max_people_count').value = '';
+      if (first.includes('พักได้ไม่เกิน')) {
+        document.querySelector('input[name="occupancy_type"][value="max_people"]').checked = true;
+        const numMatch = first.match(/(\d+)/);
+        if (numMatch) document.getElementById('max_people_count').value = numMatch[1];
+      } else {
+        document.querySelector('input[name="occupancy_type"][value="single"]').checked = true;
+      }
+      toggleOccupancyInput();
+    }
+
+    // จัดการช่องกรอกการเปิด/ปิดเป็นเวลา
+    function toggleCurfewInputs() {
+      const checked = document.getElementById('has_curfew').checked;
+      const openInput = document.getElementById('open_time');
+      const closeInput = document.getElementById('close_time');
+      openInput.disabled = !checked;
+      closeInput.disabled = !checked;
+      openInput.classList.toggle('bg-slate-100', !checked);
+      closeInput.classList.toggle('bg-slate-100', !checked);
+    }
+
+    function buildDormRulesArray() {
+      const rules = getCheckedValues('dorm_rules');
+      if (document.getElementById('has_curfew').checked) {
+        const openT = document.getElementById('open_time').value;
+        const closeT = document.getElementById('close_time').value;
+        if (openT || closeT) {
+          rules.push(`เปิด/ปิดเป็นเวลา (เปิด ${openT || '-'} - ปิด ${closeT || '-'})`);
+        } else {
+          rules.push('เปิด/ปิดเป็นเวลา');
+        }
+      }
+      return rules;
+    }
+
+    function parseDormRulesToForm(rulesArr) {
+      const arr = rulesArr || [];
+      setCheckedValues('dorm_rules', arr);
+      const curfewRule = arr.find(r => r.startsWith('เปิด/ปิดเป็นเวลา'));
+      document.getElementById('open_time').value = '';
+      document.getElementById('close_time').value = '';
+      if (curfewRule) {
+        document.getElementById('has_curfew').checked = true;
+        const times = curfewRule.match(/(\d{2}:\d{2})/g);
+        if (times && times[0]) document.getElementById('open_time').value = times[0];
+        if (times && times[1]) document.getElementById('close_time').value = times[1];
+      } else {
+        document.getElementById('has_curfew').checked = false;
+      }
+      toggleCurfewInputs();
+    }
+
     // จัดการการเปิด/ปิดช่องกรอกตัวเลขค่าน้ำประปาตาม Radio ที่เลือก
     function toggleWaterInputs() {
       const selected = document.querySelector('input[name="water_rate_type"]:checked')?.value || 'unit';
@@ -580,7 +674,6 @@
       pInput.classList.toggle('bg-slate-100', selected !== 'person');
     }
 
-    // รวมข้อมูลค่าน้ำประปาเป็นข้อความสำหรับบันทึก
     function buildWaterRateString() {
       const selected = document.querySelector('input[name="water_rate_type"]:checked')?.value || 'unit';
       if (selected === 'unit') {
@@ -598,7 +691,6 @@
       return '';
     }
 
-    // แยกข้อความค่าน้ำประปาเดิมกลับมาใส่ช่อง Radio & Input (ตอนกดแก้ไข)
     function parseWaterRateToForm(waterStr) {
       document.getElementById('water_unit_val').value = '';
       document.getElementById('water_month_val').value = '';
@@ -621,7 +713,6 @@
       toggleWaterInputs();
     }
 
-    // ดึงหน่วยราคาห้อง (บาท/เดือน หรือ บาท/คน/เทอม) โดยเก็บแท็กไว้ใน other_monthly_fee อย่างแนบเนียน
     function extractPriceUnits(d) {
       let fanUnit = 'บาท/เดือน';
       let acUnit = 'บาท/เดือน';
@@ -636,7 +727,6 @@
       return { fanUnit, acUnit, cleanOtherFee };
     }
 
-    // ฟังก์ชันแปลงวันที่เป็นภาษาไทย เช่น 30 พ.ย. 2569
     function formatThaiDate(dateStr) {
       if (!dateStr) return null;
       const d = new Date(dateStr);
@@ -938,6 +1028,9 @@
           : `<span class="bg-slate-700 text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow">${d.vacancy_status || 'สอบถาม'}</span>`;
 
         const rules = d.dorm_rules || [];
+        const occupancyBadge = (d.room_styles && d.room_styles.length > 0)
+          ? `<span class="bg-purple-50 text-purple-700 px-2 py-0.5 rounded">👥 ${d.room_styles[0]}</span>`
+          : '';
 
         return `
           <div onclick="openModal(${d.id})" class="bg-white rounded-2xl shadow-sm hover:shadow-md border border-slate-200 overflow-hidden cursor-pointer transition flex flex-col">
@@ -960,6 +1053,7 @@
 
               <div class="space-y-2 pt-2 border-t">
                 <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
+                  ${occupancyBadge}
                   ${d.has_fan_room ? '<span class="bg-slate-100 px-2 py-0.5 rounded">🌀 พัดลม</span>' : ''}
                   ${d.has_ac_room ? '<span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded">❄️ แอร์</span>' : ''}
                   ${rules.includes('เลี้ยงสัตว์ได้') ? '<span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">🐾 เลี้ยงสัตว์ได้</span>' : ''}
@@ -1015,6 +1109,10 @@
       const rulePet = rules.includes('เลี้ยงสัตว์ได้') ? '✅ เลี้ยงสัตว์ได้' : '❌ ห้ามเลี้ยงสัตว์';
       const ruleCook = rules.includes('ทำอาหารได้ (ระเบียง/เตาไฟฟ้า)') ? '✅ ทำอาหารได้ (ระเบียง/เตาไฟฟ้า)' : '❌ ห้ามทำอาหาร';
       const ruleGuest = rules.includes('พาเพื่อน/ผู้ปกครองพักค้างคืนได้') ? '✅ พาเพื่อน/ผู้ปกครองค้างคืนได้' : '❌ ไม่อนุญาตให้คนนอกค้างคืน';
+      const curfewMatch = rules.find(r => r.startsWith('เปิด/ปิดเป็นเวลา'));
+      const ruleCurfew = curfewMatch ? `⏰ ${curfewMatch}` : '🔓 เข้า-ออกได้ 24 ชม. (ไม่ปิดเวลา)';
+
+      const occupancyText = (d.room_styles && d.room_styles.length > 0) ? d.room_styles.join(', ') : '-';
 
       const mapButton = (d.latitude && d.longitude)
         ? `<a href="https://www.google.com/maps/dir/?api=1&origin=${ARU_LAT},${ARU_LNG}&destination=${d.latitude},${d.longitude}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-2.5 px-4 rounded-xl text-center block">
@@ -1052,6 +1150,8 @@
         ${photoGalleryHtml}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border text-sm">
+          <div><strong>👥 รูปแบบการเข้าพัก:</strong> ${occupancyText}</div>
+          <div><strong>📌 สถานะ:</strong> ${d.vacancy_status || '-'} ${d.vacant_count ? `(ว่าง ~${d.vacant_count} ห้อง)` : ''}</div>
           <div><strong>🌀 ห้องพัดลม:</strong> ${fanPriceDisplay}</div>
           <div><strong>❄️ ห้องแอร์:</strong> ${acPriceDisplay}</div>
           <div><strong>💧 ค่าน้ำ:</strong> ${d.water_rate || '-'}</div>
@@ -1059,16 +1159,16 @@
           <div><strong>💰 ค่ามัดจำ/ประกัน:</strong> ${d.deposit_amount ? d.deposit_amount.toLocaleString() + ' บาท' : '-'}</div>
           <div><strong>💵 ค่าเช่าล่วงหน้า:</strong> ${d.advance_rent_amount ? d.advance_rent_amount.toLocaleString() + ' บาท' : '-'}</div>
           <div><strong>📄 สัญญาขั้นต่ำ:</strong> ${d.min_contract || '-'}</div>
-          <div><strong>📌 สถานะ:</strong> ${d.vacancy_status || '-'} ${d.vacant_count ? `(ว่าง ~${d.vacant_count} ห้อง)` : ''}</div>
-          ${cleanOtherFee ? `<div class="sm:col-span-2"><strong>🧾 ค่าส่วนกลาง/ขยะ:</strong> ${cleanOtherFee}</div>` : ''}
+          ${cleanOtherFee ? `<div><strong>🧾 ค่าส่วนกลาง/ขยะ:</strong> ${cleanOtherFee}</div>` : ''}
         </div>
 
-        <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-200 space-y-1.5 text-sm">
-          <div class="font-bold text-[#1B365D] mb-1">📋 กฎระเบียบสำคัญของหอพัก:</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-semibold">
+        <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-200 space-y-2 text-sm">
+          <div class="font-bold text-[#1B365D]">📋 กฎระเบียบสำคัญของหอพัก:</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-semibold">
             <div class="bg-white p-2 rounded-lg border">${rulePet}</div>
             <div class="bg-white p-2 rounded-lg border">${ruleCook}</div>
             <div class="bg-white p-2 rounded-lg border">${ruleGuest}</div>
+            <div class="bg-white p-2 rounded-lg border">${ruleCurfew}</div>
           </div>
         </div>
 
@@ -1153,8 +1253,8 @@
       document.getElementById('has_ac_room').checked = !!d.has_ac_room;
       document.getElementById('ac_room_count').value = d.ac_room_count || '';
 
-      setCheckedValues('room_styles', d.room_styles);
-      setCheckedValues('dorm_rules', d.dorm_rules);
+      parseOccupancyToForm(d.room_styles);
+      parseDormRulesToForm(d.dorm_rules);
       setCheckedValues('room_amenities', d.room_amenities);
       setCheckedValues('common_amenities', d.common_amenities);
       document.getElementById('wifi_fee').value = d.wifi_fee || '';
@@ -1210,6 +1310,8 @@
       document.getElementById('submitBtn').className = 'flex-1 bg-[#1B365D] hover:bg-blue-900 text-white font-bold py-3.5 rounded-xl shadow-lg text-lg transition';
       document.getElementById('surveyForm').reset();
       document.getElementById('survey_date').valueAsDate = new Date();
+      toggleOccupancyInput();
+      toggleCurfewInputs();
       toggleWaterInputs();
       removeCoverImage();
       galleryFiles = [];
@@ -1416,8 +1518,8 @@
         fan_room_count: parseInt(document.getElementById('fan_room_count').value) || null,
         has_ac_room: document.getElementById('has_ac_room').checked,
         ac_room_count: parseInt(document.getElementById('ac_room_count').value) || null,
-        room_styles: getCheckedValues('room_styles'),
-        dorm_rules: getCheckedValues('dorm_rules'),
+        room_styles: buildOccupancyArray(),
+        dorm_rules: buildDormRulesArray(),
         room_amenities: getCheckedValues('room_amenities'),
         common_amenities: getCheckedValues('common_amenities'),
         wifi_fee: document.getElementById('wifi_fee').value,
@@ -1475,6 +1577,8 @@
     });
 
     // เริ่มต้นทำงานเมื่อเปิดหน้าเว็บ
+    toggleOccupancyInput();
+    toggleCurfewInputs();
     toggleWaterInputs();
     checkAuthSession();
     fetchDorms();
