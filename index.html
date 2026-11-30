@@ -261,11 +261,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs text-slate-600 mb-0.5">ละติจูด (Latitude)</label>
-              <input type="number" step="any" id="latitude" oninput="updateDistanceFromInputs()" placeholder="14.3490" class="w-full border rounded-lg p-2 text-sm bg-white">
+              <input type="number" step="any" id="latitude" oninput="updateDistanceFromInputs()" placeholder="14.348940" class="w-full border rounded-lg p-2 text-sm bg-white">
             </div>
             <div>
               <label class="block text-xs text-slate-600 mb-0.5">ลองจิจูด (Longitude)</label>
-              <input type="number" step="any" id="longitude" oninput="updateDistanceFromInputs()" placeholder="100.5653" class="w-full border rounded-lg p-2 text-sm bg-white">
+              <input type="number" step="any" id="longitude" oninput="updateDistanceFromInputs()" placeholder="100.563192" class="w-full border rounded-lg p-2 text-sm bg-white">
             </div>
             <div>
               <label class="block text-xs font-bold text-emerald-800 mb-0.5">ระยะห่างโดยประมาณ (กม.)</label>
@@ -598,8 +598,8 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_0S3CCpYJqh2HsojcPSV0LQ_ZXAAn8HO';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const ARU_LAT = 14.3490;
-    const ARU_LNG = 100.5653;
+    const ARU_LAT = 14.348940;
+    const ARU_LNG = 100.563192;
 
     let allDorms = [];
     let currentUser = null;
