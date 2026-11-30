@@ -232,13 +232,32 @@
           </div>
         </div>
         
+        <!-- กล่องพิกัด GPS (รองรับทั้งปักหมุดใน Google Maps และดึงพิกัดปัจจุบัน) -->
         <div class="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-sm font-bold text-emerald-900">📍 พิกัด GPS & ระยะห่างจาก มรภ.พระนครศรีอยุธยา</span>
-            <button type="button" onclick="getGPS()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold shadow-sm">
-              📍 ดึงพิกัดตำแหน่งปัจจุบัน
-            </button>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="openGoogleMapsPicker()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold shadow-sm">
+                🗺️ เปิด Google Maps เพื่อปักพิกัด
+              </button>
+              <button type="button" onclick="getGPS()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold shadow-sm">
+                📡 ดึงพิกัดปัจจุบัน
+              </button>
+            </div>
           </div>
+
+          <!-- ช่องวางพิกัดหรือลิงก์จาก Google Maps -->
+          <div class="bg-white p-2.5 rounded-lg border border-emerald-300 space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700">📋 วางพิกัด หรือ ลิงก์ที่คัดลอกจาก Google Maps (ระบบจะแยกตัวเลขให้อัตโนมัติ)</label>
+            <div class="flex gap-2">
+              <input type="text" id="gmaps_paste_input" oninput="parseGoogleMapsCoords()" placeholder="เช่น 14.351234, 100.567890 หรือลิงก์ Google Maps" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-600">
+              <button type="button" onclick="previewPinnedLocation()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg shrink-0">
+                🔍 ดูจุดที่ปัก
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">วิธีปักหมุด: กดปุ่ม <strong>"เปิด Google Maps"</strong> → กดนิ้วค้างบนตำแหน่งหอพักจนขึ้นหมุดแดง → แตะคัดลอกตัวเลขพิกัดด้านบนแล้วนำมาวางในช่องนี้</p>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs text-slate-600 mb-0.5">ละติจูด (Latitude)</label>
@@ -430,7 +449,7 @@
           </div>
         </div>
 
-        <!-- อัตราค่าเช่าห้องพัดลม และ ห้องแอร์ (ระบุราคา + เลือกหน่วย บาท/เดือน หรือ บาท/คน/เทอม) -->
+        <!-- อัตราค่าเช่าห้องพัดลม และ ห้องแอร์ -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
             <label class="block text-sm font-bold text-slate-800">🌀 ราคาห้องพัดลม</label>
@@ -833,7 +852,7 @@
     }
 
     // ==========================================
-    // 3. คำนวณระยะทางไปยัง มรภ.พระนครศรีอยุธยา (Haversine)
+    // 3. ระบบพิกัด GPS (Google Maps + ดึงพิกัดปัจจุบัน + คำนวณระยะทาง)
     // ==========================================
     function calculateDistanceKm(lat1, lon1, lat2 = ARU_LAT, lon2 = ARU_LNG) {
       if (!lat1 || !lon1) return null;
@@ -857,9 +876,51 @@
       }
     }
 
+    function openGoogleMapsPicker() {
+      const lat = parseFloat(document.getElementById('latitude').value);
+      const lng = parseFloat(document.getElementById('longitude').value);
+      const centerLat = !isNaN(lat) ? lat : ARU_LAT;
+      const centerLng = !isNaN(lng) ? lng : ARU_LNG;
+      const url = `https://www.google.com/maps/search/?api=1&query=${centerLat},${centerLng}`;
+      window.open(url, '_blank');
+    }
+
+    function previewPinnedLocation() {
+      const lat = parseFloat(document.getElementById('latitude').value);
+      const lng = parseFloat(document.getElementById('longitude').value);
+      if (isNaN(lat) || isNaN(lng)) {
+        alert('กรุณากรอกหรือวางพิกัดละติจูดและลองจิจูดก่อนตรวจสอบแผนที่');
+        return;
+      }
+      window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank');
+    }
+
+    function parseGoogleMapsCoords() {
+      const raw = document.getElementById('gmaps_paste_input').value.trim();
+      if (!raw) return;
+
+      // 1. รองรับรูปแบบ @lat,lng ในลิงก์ URL ของ Google Maps
+      const atMatch = raw.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+      // 2. รองรับรูปแบบ query=lat,lng หรือ q=lat,lng
+      const qMatch = raw.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+      // 3. รองรับรูปแบบ !3dLAT!4dLNG ในลิงก์แชร์ของ Google Maps
+      const dataMatch = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      // 4. รองรับการวางตัวเลขพิกัดโดยตรง เช่น 14.349012, 100.565312
+      const plainMatch = raw.match(/(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+
+      const match = atMatch || qMatch || dataMatch || plainMatch;
+      if (match) {
+        const lat = parseFloat(parseFloat(match[1]).toFixed(6));
+        const lng = parseFloat(parseFloat(match[2]).toFixed(6));
+        document.getElementById('latitude').value = lat;
+        document.getElementById('longitude').value = lng;
+        updateDistanceFromInputs();
+      }
+    }
+
     function getGPS() {
       if (!navigator.geolocation) {
-        alert('เบราว์เซอร์ของคุณไม่รองรับการดึงพิกัด GPS');
+        alert('เบราว์เซอร์ไม่รองรับการดึงพิกัดอัตโนมัติ กรุณากดปุ่ม "เปิด Google Maps เพื่อปักพิกัด" แทนครับ');
         return;
       }
       navigator.geolocation.getCurrentPosition(
@@ -868,12 +929,13 @@
           const lng = parseFloat(pos.coords.longitude.toFixed(6));
           document.getElementById('latitude').value = lat;
           document.getElementById('longitude').value = lng;
+          document.getElementById('gmaps_paste_input').value = `${lat}, ${lng}`;
           const dist = calculateDistanceKm(lat, lng);
           document.getElementById('distance_km').value = dist;
           alert(`ดึงพิกัดสำเร็จ! ห่างจาก มรภ.พระนครศรีอยุธยา ประมาณ ${dist} กม.`);
         },
-        () => alert('ไม่สามารถดึงพิกัดได้ กรุณาเปิดสิทธิ์ Location บนมือถือ'),
-        { enableHighAccuracy: true }
+        () => alert('ดึงพิกัดปัจจุบันไม่สำเร็จ (สัญญาณ GPS อ่อนหรือไม่ได้เปิดสิทธิ์) แนะนำให้กดปุ่ม "เปิด Google Maps เพื่อปักพิกัด" แทนครับ'),
+        { enableHighAccuracy: true, timeout: 10000 }
       );
     }
 
@@ -1241,6 +1303,7 @@
       document.getElementById('landmark').value = d.landmark || '';
       document.getElementById('latitude').value = d.latitude || '';
       document.getElementById('longitude').value = d.longitude || '';
+      document.getElementById('gmaps_paste_input').value = (d.latitude && d.longitude) ? `${d.latitude}, ${d.longitude}` : '';
       document.getElementById('distance_km').value = d.distance_km || '';
       document.getElementById('contact_name').value = d.contact_name || '';
       document.getElementById('contact_role').value = d.contact_role || 'เจ้าของหอพัก';
