@@ -248,14 +248,14 @@
 
           <!-- ช่องวางพิกัดหรือลิงก์จาก Google Maps -->
           <div class="bg-white p-2.5 rounded-lg border border-emerald-300 space-y-1.5">
-            <label class="block text-xs font-bold text-slate-700">📋 วางพิกัด หรือ ลิงก์ที่คัดลอกจาก Google Maps (ระบบจะแยกตัวเลขให้อัตโนมัติ)</label>
+            <label class="block text-xs font-bold text-slate-700">📋 วางพิกัด หรือ URL เต็มจาก Google Maps (ระบบจะแยกตัวเลขให้อัตโนมัติ)</label>
             <div class="flex gap-2">
-              <input type="text" id="gmaps_paste_input" oninput="parseGoogleMapsCoords()" placeholder="เช่น 14.351234, 100.567890 หรือลิงก์ Google Maps" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-600">
+              <input type="text" id="gmaps_paste_input" oninput="parseGoogleMapsCoords()" placeholder="เช่น 14.340930, 100.556318 หรือวาง URL จากแถบด้านบน" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-600">
               <button type="button" onclick="previewPinnedLocation()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg shrink-0">
                 🔍 ดูจุดที่ปัก
               </button>
             </div>
-            <p class="text-[11px] text-slate-500">วิธีปักหมุด: กดปุ่ม <strong>"เปิด Google Maps"</strong> → กดนิ้วค้างบนตำแหน่งหอพักจนขึ้นหมุดแดง → แตะคัดลอกตัวเลขพิกัดด้านบนแล้วนำมาวางในช่องนี้</p>
+            <p class="text-[11px] text-slate-500">วิธีปักหมุด: กดปุ่ม <strong>"เปิด Google Maps"</strong> → กดค้างบนตำแหน่งหอพักจนขึ้นหมุดแดง → แตะคัดลอกตัวเลขพิกัด (เช่น 14.340930, 100.556318) แล้วนำมาวางในช่องนี้</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -449,12 +449,12 @@
           </div>
         </div>
 
-        <!-- อัตราค่าเช่าห้องพัดลม และ ห้องแอร์ -->
+        <!-- อัตราค่าเช่าห้องพัดลม และ ห้องแอร์ (รองรับทั้งราคาเดี่ยวและช่วงราคา เช่น 2500-3000) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
             <label class="block text-sm font-bold text-slate-800">🌀 ราคาห้องพัดลม</label>
             <div class="flex gap-2">
-              <input type="number" id="fan_price" placeholder="ระบุราคา (บาท)" class="w-1/2 border rounded-lg p-2 text-sm bg-white">
+              <input type="text" id="fan_price" placeholder="ระบุราคา (เช่น 2500)" class="w-1/2 border rounded-lg p-2 text-sm bg-white">
               <select id="fan_price_unit" class="w-1/2 border rounded-lg p-2 text-sm bg-white font-semibold">
                 <option value="บาท/เดือน">บาท/เดือน</option>
                 <option value="บาท/คน/เทอม">บาท/คน/เทอม</option>
@@ -465,7 +465,7 @@
           <div class="bg-blue-50/50 p-3.5 rounded-xl border border-blue-200 space-y-2">
             <label class="block text-sm font-bold text-[#1B365D]">❄️ ราคาห้องแอร์</label>
             <div class="flex gap-2">
-              <input type="number" id="ac_price" placeholder="ระบุราคา (บาท)" class="w-1/2 border rounded-lg p-2 text-sm bg-white">
+              <input type="text" id="ac_price" placeholder="ระบุราคา (เช่น 3000)" class="w-1/2 border rounded-lg p-2 text-sm bg-white">
               <select id="ac_price_unit" class="w-1/2 border rounded-lg p-2 text-sm bg-white font-semibold">
                 <option value="บาท/เดือน">บาท/เดือน</option>
                 <option value="บาท/คน/เทอม">บาท/คน/เทอม</option>
@@ -497,6 +497,11 @@
               <span class="font-semibold">เหมาจ่าย</span>
               <input type="number" step="0.1" id="water_person_val" placeholder="ระบุตัวเลข" disabled class="w-28 border rounded-lg px-2.5 py-1 text-sm bg-slate-100">
               <span>บาท/คน</span>
+            </label>
+
+            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-cyan-100 cursor-pointer">
+              <input type="radio" name="water_rate_type" value="included" onchange="toggleWaterInputs()" class="w-4 h-4">
+              <span class="font-semibold">ไม่เก็บ/รวมอยู่ในค่าเช่ารายเดือนแล้ว</span>
             </label>
           </div>
         </div>
@@ -707,6 +712,9 @@
         const v = document.getElementById('water_person_val').value;
         return v ? `เหมาจ่าย ${v} บาท/คน` : '';
       }
+      if (selected === 'included') {
+        return 'ไม่เก็บ/รวมอยู่ในค่าเช่ารายเดือนแล้ว';
+      }
       return '';
     }
 
@@ -719,7 +727,9 @@
       const numMatch = str.match(/(\d+(\.\d+)?)/);
       const numVal = numMatch ? numMatch[1] : '';
 
-      if (str.includes('บาท/เดือน')) {
+      if (str.includes('ไม่เก็บ/รวมอยู่ในค่าเช่ารายเดือนแล้ว')) {
+        document.querySelector('input[name="water_rate_type"][value="included"]').checked = true;
+      } else if (str.includes('บาท/เดือน')) {
         document.querySelector('input[name="water_rate_type"][value="month"]').checked = true;
         document.getElementById('water_month_val').value = numVal;
       } else if (str.includes('บาท/คน')) {
@@ -730,6 +740,17 @@
         document.getElementById('water_unit_val').value = numVal;
       }
       toggleWaterInputs();
+    }
+
+    // แปลงข้อความราคา (รองรับทั้ง "2500" และ "2500-3000") เป็น min/max เพื่อเก็บลงคอลัมน์ตัวเลข
+    function parsePriceRangeInput(rawStr) {
+      const clean = (rawStr || '').replace(/,/g, '').trim();
+      if (!clean) return { min: null, max: null };
+      const nums = clean.match(/\d+(\.\d+)?/g);
+      if (!nums || nums.length === 0) return { min: null, max: null };
+      const min = parseFloat(nums[0]);
+      const max = nums.length > 1 ? parseFloat(nums[1]) : null;
+      return { min, max };
     }
 
     function extractPriceUnits(d) {
@@ -895,17 +916,40 @@
       window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank');
     }
 
+    function dmsToDecimal(deg, min, sec, dir) {
+      let dec = parseFloat(deg) + parseFloat(min) / 60 + parseFloat(sec) / 3600;
+      if (dir === 'S' || dir === 'W') dec = -dec;
+      return parseFloat(dec.toFixed(6));
+    }
+
     function parseGoogleMapsCoords() {
       const raw = document.getElementById('gmaps_paste_input').value.trim();
       if (!raw) return;
 
-      // 1. รองรับรูปแบบ @lat,lng ในลิงก์ URL ของ Google Maps
+      if (/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(raw)) {
+        alert('⚠️ ลิงก์แบบย่อ (maps.app.goo.gl) ไม่มีตัวเลขพิกัดซ่อนอยู่\n\nกรุณาคัดลอก "URL เต็มจากแถบด้านบน" หรือคัดลอก "ตัวเลขพิกัด" เช่น 14.340930, 100.556318 มาวางแทนครับ');
+        document.getElementById('gmaps_paste_input').value = '';
+        return;
+      }
+
+      // 1. รองรับพิกัดรูปแบบองศา เช่น 14°20'56.4"N 100°33'55.1"E
+      const dmsMatch = raw.match(/(\d+)[°]\s*(\d+)['′]\s*(\d+(?:\.\d+)?)["″]?\s*([NS])\s*,?\s*(\d+)[°]\s*(\d+)['′]\s*(\d+(?:\.\d+)?)["″]?\s*([EW])/i);
+      if (dmsMatch) {
+        const lat = dmsToDecimal(dmsMatch[1], dmsMatch[2], dmsMatch[3], dmsMatch[4].toUpperCase());
+        const lng = dmsToDecimal(dmsMatch[5], dmsMatch[6], dmsMatch[7], dmsMatch[8].toUpperCase());
+        document.getElementById('latitude').value = lat;
+        document.getElementById('longitude').value = lng;
+        updateDistanceFromInputs();
+        return;
+      }
+
+      // 2. รองรับรูปแบบ @lat,lng ใน URL เต็มของ Google Maps
       const atMatch = raw.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
-      // 2. รองรับรูปแบบ query=lat,lng หรือ q=lat,lng
+      // 3. รองรับรูปแบบ query=lat,lng หรือ q=lat,lng
       const qMatch = raw.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
-      // 3. รองรับรูปแบบ !3dLAT!4dLNG ในลิงก์แชร์ของ Google Maps
+      // 4. รองรับรูปแบบ !3dLAT!4dLNG
       const dataMatch = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
-      // 4. รองรับการวางตัวเลขพิกัดโดยตรง เช่น 14.349012, 100.565312
+      // 5. รองรับตัวเลขพิกัดโดยตรง เช่น 14.340930, 100.556318
       const plainMatch = raw.match(/(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
 
       const match = atMatch || qMatch || dataMatch || plainMatch;
@@ -1057,18 +1101,26 @@
       renderDormCards(filtered);
     }
 
+    function formatPriceNumberText(minVal, maxVal) {
+      if (!minVal || minVal <= 0) return '';
+      if (maxVal && maxVal > minVal) {
+        return `${minVal.toLocaleString()} - ${maxVal.toLocaleString()}`;
+      }
+      return `${minVal.toLocaleString()}`;
+    }
+
     function getStartingPriceText(d) {
       const { fanUnit, acUnit } = extractPriceUnits(d);
       const options = [];
       if (d.fan_price_min && d.fan_price_min > 0) {
-        options.push({ price: d.fan_price_min, unit: fanUnit });
+        options.push({ price: d.fan_price_min, text: formatPriceNumberText(d.fan_price_min, d.fan_price_max), unit: fanUnit });
       }
       if (d.ac_price_min && d.ac_price_min > 0) {
-        options.push({ price: d.ac_price_min, unit: acUnit });
+        options.push({ price: d.ac_price_min, text: formatPriceNumberText(d.ac_price_min, d.ac_price_max), unit: acUnit });
       }
       if (options.length === 0) return 'สอบถามราคา';
       options.sort((a, b) => a.price - b.price);
-      return `${options[0].price.toLocaleString()} ${options[0].unit}`;
+      return `${options[0].text} ${options[0].unit}`;
     }
 
     function renderDormCards(dorms) {
@@ -1138,12 +1190,14 @@
 
       const { fanUnit, acUnit, cleanOtherFee } = extractPriceUnits(d);
 
+      const fanNumText = formatPriceNumberText(d.fan_price_min, d.fan_price_max);
       const fanPriceDisplay = d.has_fan_room
-        ? (d.fan_price_min ? `${d.fan_price_min.toLocaleString()} ${fanUnit}` : 'มีห้องพัดลม (สอบถามราคา)')
+        ? (fanNumText ? `${fanNumText} ${fanUnit}` : 'มีห้องพัดลม (สอบถามราคา)')
         : 'ไม่มี';
 
+      const acNumText = formatPriceNumberText(d.ac_price_min, d.ac_price_max);
       const acPriceDisplay = d.has_ac_room
-        ? (d.ac_price_min ? `${d.ac_price_min.toLocaleString()} ${acUnit}` : 'มีห้องแอร์ (สอบถามราคา)')
+        ? (acNumText ? `${acNumText} ${acUnit}` : 'มีห้องแอร์ (สอบถามราคา)')
         : 'ไม่มี';
 
       const coverHtml = d.cover_image_url
@@ -1328,9 +1382,14 @@
       document.getElementById('advance_rent_amount').value = d.advance_rent_amount || '';
       document.getElementById('min_contract').value = d.min_contract || 'ไม่มี';
 
-      document.getElementById('fan_price').value = d.fan_price_min || '';
+      document.getElementById('fan_price').value = d.fan_price_min
+        ? (d.fan_price_max ? `${d.fan_price_min}-${d.fan_price_max}` : d.fan_price_min)
+        : '';
       document.getElementById('fan_price_unit').value = fanUnit;
-      document.getElementById('ac_price').value = d.ac_price_min || '';
+
+      document.getElementById('ac_price').value = d.ac_price_min
+        ? (d.ac_price_max ? `${d.ac_price_min}-${d.ac_price_max}` : d.ac_price_min)
+        : '';
       document.getElementById('ac_price_unit').value = acUnit;
 
       parseWaterRateToForm(d.water_rate);
@@ -1551,9 +1610,9 @@
       const lngVal = parseFloat(document.getElementById('longitude').value) || null;
       const distVal = parseFloat(document.getElementById('distance_km').value) || calculateDistanceKm(latVal, lngVal);
 
-      const fanPriceVal = parseFloat(document.getElementById('fan_price').value) || null;
+      const fanRange = parsePriceRangeInput(document.getElementById('fan_price').value);
       const fanUnitVal = document.getElementById('fan_price_unit').value;
-      const acPriceVal = parseFloat(document.getElementById('ac_price').value) || null;
+      const acRange = parsePriceRangeInput(document.getElementById('ac_price').value);
       const acUnitVal = document.getElementById('ac_price_unit').value;
 
       const rawOtherFee = document.getElementById('other_monthly_fee').value.trim();
@@ -1591,10 +1650,10 @@
         deposit_amount: parseFloat(document.getElementById('deposit_amount').value) || null,
         advance_rent_amount: parseFloat(document.getElementById('advance_rent_amount').value) || null,
         min_contract: document.getElementById('min_contract').value,
-        fan_price_min: fanPriceVal,
-        fan_price_max: null,
-        ac_price_min: acPriceVal,
-        ac_price_max: null,
+        fan_price_min: fanRange.min,
+        fan_price_max: fanRange.max,
+        ac_price_min: acRange.min,
+        ac_price_max: acRange.max,
         water_rate: buildWaterRateString(),
         electric_rate: parseFloat(document.getElementById('electric_rate').value) || null,
         other_monthly_fee: combinedOtherFee,
