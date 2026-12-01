@@ -393,9 +393,12 @@
         <div>
           <label class="block text-sm font-semibold mb-1.5">ภายในห้องพัก</label>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+            <label class="flex items-center gap-1.5 font-semibold text-slate-800"><input type="checkbox" id="empty_room_cb" name="room_amenities" value="ห้องเปล่า" onchange="toggleEmptyRoomOption()"> ห้องเปล่า</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" name="room_amenities" value="เตียง/ที่นอน"> เตียง/ที่นอน</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" name="room_amenities" value="ตู้เสื้อผ้า"> ตู้เสื้อผ้า</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" name="room_amenities" value="โต๊ะอ่านหนังสือ"> โต๊ะอ่านหนังสือ</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" name="room_amenities" value="โต๊ะเครื่องแป้ง"> โต๊ะเครื่องแป้ง</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" name="room_amenities" value="พัดลม"> พัดลม</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" name="room_amenities" value="ทีวี"> ทีวี</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" name="room_amenities" value="ตู้เย็น"> ตู้เย็น</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" name="room_amenities" value="เครื่องทำน้ำอุ่น"> เครื่องทำน้ำอุ่น</label>
@@ -610,6 +613,18 @@
     let existingGalleryUrls = [];
 
     document.getElementById('survey_date').valueAsDate = new Date();
+
+    // จัดการเมื่อติ๊กเลือก "ห้องเปล่า"
+    function toggleEmptyRoomOption() {
+      const isEmptyRoom = document.getElementById('empty_room_cb').checked;
+      document.querySelectorAll('input[name="room_amenities"]').forEach(cb => {
+        if (cb.value !== 'ห้องเปล่า') {
+          if (isEmptyRoom) cb.checked = false;
+          cb.disabled = isEmptyRoom;
+          cb.parentElement.classList.toggle('opacity-40', isEmptyRoom);
+        }
+      });
+    }
 
     // จัดการช่องกรอกรูปแบบการเข้าพัก
     function toggleOccupancyInput() {
@@ -1374,6 +1389,7 @@
       parseOccupancyToForm(d.room_styles);
       parseDormRulesToForm(d.dorm_rules);
       setCheckedValues('room_amenities', d.room_amenities);
+      toggleEmptyRoomOption();
       setCheckedValues('common_amenities', d.common_amenities);
       document.getElementById('wifi_fee').value = d.wifi_fee || '';
       setCheckedValues('parking_security', d.parking_security);
@@ -1433,6 +1449,7 @@
       document.getElementById('submitBtn').className = 'flex-1 bg-[#1B365D] hover:bg-blue-900 text-white font-bold py-3.5 rounded-xl shadow-lg text-lg transition';
       document.getElementById('surveyForm').reset();
       document.getElementById('survey_date').valueAsDate = new Date();
+      toggleEmptyRoomOption();
       toggleOccupancyInput();
       toggleCurfewInputs();
       toggleWaterInputs();
@@ -1700,6 +1717,7 @@
     });
 
     // เริ่มต้นทำงานเมื่อเปิดหน้าเว็บ
+    toggleEmptyRoomOption();
     toggleOccupancyInput();
     toggleCurfewInputs();
     toggleWaterInputs();
