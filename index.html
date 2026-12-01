@@ -96,7 +96,7 @@
     </div>
   </section>
 
-  <!-- Modal แสดงรายละเอียดหอพักฉบับเต็ม -->
+  <!-- Modal แสดงรายละเอียดหอพักฉบับเต็ม (โหมดดูข้อมูลเท่านั้น) -->
   <div id="detailModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
       <button onclick="closeModal()" class="sticky top-3 float-right mr-3 mt-3 bg-slate-800/80 hover:bg-black text-white rounded-full w-8 h-8 flex items-center justify-center font-bold z-10">
@@ -483,7 +483,7 @@
           </div>
         </div>
 
-        <!-- อัตราค่าเช่าห้องพัดลม และ ห้องแอร์ (รองรับทั้งราคาเดี่ยวและช่วงราคา เช่น 2500-3000) -->
+        <!-- อัตราค่าเช่าห้องพัดลม และ ห้องแอร์ -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
             <label class="block text-sm font-bold text-slate-800">🌀 ราคาห้องพัดลม</label>
@@ -1301,22 +1301,7 @@
            </a>`
         : '';
 
-      const adminActionsHtml = currentUser
-        ? `<div class="bg-amber-50 border border-amber-300 p-3 rounded-xl flex flex-wrap justify-between items-center gap-2">
-            <span class="text-xs font-bold text-amber-900">🛠️ เครื่องมือเจ้าหน้าที่:</span>
-            <div class="flex gap-2">
-              <button onclick="startEditDorm(${d.id})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-                ✏️ แก้ไข / อัปเดตข้อมูล
-              </button>
-              <button onclick="deleteDorm(${d.id})" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-                🗑️ ลบข้อมูล
-              </button>
-            </div>
-           </div>`
-        : '';
-
       document.getElementById('modalContent').innerHTML = `
-        ${adminActionsHtml}
         <div>
           <div class="flex flex-wrap gap-2 items-center">
             <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">${d.tenant_type || ''} • ${d.gender_zone || ''}</span>
